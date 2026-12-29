@@ -180,6 +180,8 @@ ul,ol{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--u)*2.2)}.ck
 <div id="stage"><div id="vol" role="group" aria-label="The ACRES Alliance Book"><div id="blk"></div><div id="vl"></div><div class="rt on"></div><div class="rt"></div><div id="shl"></div><div id="shr"></div><div id="curl"></div></div></div>
 <script>
 {
+/* drawing goes on by the clock if the browser stops calling for pictures, so nothing can hang half way */
+const RQ=new Map;let rqN=0;const cancelAnimationFrame=i=>{const o=RQ.get(i);if(o){RQ.delete(i);clearTimeout(o.z);window.cancelAnimationFrame(o.a)}},requestAnimationFrame=f=>{const i=++rqN,go=t=>{const o=RQ.get(i);if(!o)return;cancelAnimationFrame(i);f(t)},o={z:setTimeout(()=>go(performance.now()),document.hidden?400:130)};RQ.set(i,o);o.a=window.requestAnimationFrame(go);return i};
 const $=i=>document.getElementById(i),WA='12404080158',calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stopTV=()=>{requestAnimationFrame(()=>au&&sgPaint())};let ACR=null;
 const keep={get(k){try{return JSON.parse(localStorage.getItem('aal-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('aal-'+k,JSON.stringify(v))}catch{}}};
 const ext='target="_blank" rel="noopener"',wa=t=>`https://api.whatsapp.com/send?phone=${WA}&text=${encodeURIComponent(t)}`,tag=()=>location.hash.slice(1).toLowerCase();
@@ -320,7 +322,7 @@ function Sheet(front,back,N,z){const el=document.createElement('div'),W=$('vol')
   $('shr').style.opacity=(.42*Math.sin(Math.PI*Math.min(1,q*1.02))*(1-q*.6)).toFixed(3);$('shl').style.opacity=two?(.42*Math.sin(Math.PI*q)*(.4+q*.6)).toFixed(3):0}}}
 /* a turn can be hurried along when the reader taps again */
 let hurry=1;
-const run=(s,to,ms,ez)=>new Promise(ok=>{const from=s.q;let p=0,l=performance.now();hurry=1;const f=now=>{p=Math.min(1,p+Math.min(40,Math.max(0,now-l))/ms*hurry);l=now;s.pose(from+(to-from)*ez(p));p<1?requestAnimationFrame(f):ok()};requestAnimationFrame(f)});
+const run=(s,to,ms,ez)=>new Promise(ok=>{const from=s.q;let k=0,p=0,l=performance.now();hurry=1;const f=now=>{p=Math.min(1,p+Math.min(k++<2?40:400,Math.max(0,now-l))/ms*hurry);l=now;s.pose(from+(to-from)*ez(p));p<1?requestAnimationFrame(f):ok()};requestAnimationFrame(f)});
 const soft=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,out=t=>1-(1-t)**3,glide=t=>{const c=1.35;return t<.5?.5*(2*t)**c*(2*t)**.65:1-.5*(2-2*t)**2.2},frames=n=>new Promise(r=>{const f=()=>n--?requestAnimationFrame(f):r();f()});
 const blank=i=>P[i-1]?`<div class="sheet l">${P[i-1][1].replace(/<img[^>]*>|<button[\s\S]*?<\/button>/g,'').replace(/(<div class="(?:pg [^"]*|cl)"[^>]*>)[\s\S]*<\/div>$/,'$1</div>')}</div>`:'<div class="sheet end l"></div>';
 /* the sheet between view lo and lo+1 */
@@ -343,7 +345,7 @@ async function turn(dir){if(busy){nextTurn=dir;hurry=3;return}const nx=at+dir;if
 async function go(id){const i=P.findIndex(p=>p[0]===id)+1;if(!i)return;if(busy){hurry=3;setTimeout(()=>go(id),60);return}const t=where(i);if(t===at)return;const d=t>at?1:-1;if(!calm&&d>0){drop_();clearTimeout(idle);const A=view(at),far=t;if(!two){const s=lift1(t-1,1);swish();at=t;run(s,1,760,glide).then(()=>land1(s,true));return}busy=true;put(un,view(far)[1]);stopTV();vr.classList.add('hold');un.classList.remove('rest');const s=Sheet(A[1],two?view(far)[0]:blank(at),hard(at)?1:two?14:8,2);shot(s);s.pose(0);await frames(2);swap();swish();at=far;place();run(s,1,760,glide).then(()=>land_(s,1,true))}else{at=t;if(!calm)swish();pages()}}
 /* ===== Back cover to front cover: the pages riffle back, like notes through a counter. One canvas, so phones hold a single layer ===== */
 const pic=n=>{const i=new Image;i.src=`img/${n}.webp`;return i.decode().then(()=>i).catch(()=>null)};
-let RF=null;const riffArt=()=>RF||=Promise.all([pic('riffle'),pic(document.documentElement.classList.contains('tall')?'alliance6_tall':'alliance6'),pic('back'),pic('endpaper'),pic('tap'),pic('tap_back')]);
+let RF=null;const riffArt=()=>RF||=Promise.all([pic('riffle'),pic(document.documentElement.classList.contains('tall')?'alliance6_tall':'alliance6'),pic('back'),pic('endpaper'),pic('tapopen'),pic('tap_back')]);
 function flick(v,r){if(quiet||!ac)return;const b=SB['turn'+(tn=tn%4+1)];if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g).connect(ac.destination);s.start()}
 async function riffle(){
  if(busy)return;if(calm){at=0;pages();return}
@@ -391,7 +393,7 @@ const ROOTS=[[[0.123,0.416],[0.087,0.414],[0.052,0.412],[0.016,0.411],[-0.02,0.4
 const MOTES=Array.from({length:46},(_,i)=>{const x=.04+.92*((i*.618)%1),y=.76+.2*((i*.37)%1),k=(i%5-2)*.012;return Array.from({length:12},(_,j)=>[x+k*j*.5+.012*Math.sin(j*.9+i),y-j*(.028+.012*((i*.77)%1))])});
 /* ===== The ACRES Nano pouch: a real 3D shape, drawn live, so both sides stay sharp at every angle ===== */
 let gl=null,cv=null,mk=null,mc=null,U={},NI=0,rb=0,ready=0,tb=0,side=0,from=0,to=0,tm=1,zm=1,zf=1,zt=1,glow=0,DOT=[];let turnT=1.9,wait=0;const NP=()=>vr.querySelector('.np:not(.al)')||(two?$('vl').querySelector('.np:not(.al)'):null);
-function glInit(){cv=document.createElement('canvas');cv.className='pc';mk=document.createElement('canvas');mk.className='pc mk';mc=mk.getContext('2d');gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});if(!gl)return;
+function glInit(){cv=document.createElement('canvas');cv.className='pc';mk=document.createElement('canvas');mk.className='pc mk';mc=mk.getContext('2d');gl=cv.getContext('webgl2',{failIfMajorPerformanceCaveat:matchMedia('(hover:hover)').matches&&!self.gl3,alpha:true,premultipliedAlpha:true,antialias:true});if(!gl)return;
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;cancelAnimationFrame(rb);rb=0;for(const l of document.querySelectorAll('.lb'))l.style.visibility=''});
  const V=`#version 300 es
  in vec3 p;in vec3 n;in vec3 t;uniform float r,s,cy;uniform vec2 a;out vec2 uv;out vec3 N,T,B,P;flat out float bk;
@@ -455,7 +457,7 @@ V.addEventListener('pointerup',drop);V.addEventListener('pointercancel',drop);V.
 addEventListener('keydown',e=>{wakeAudio();if(e.target.matches?.('input'))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
 function size(){const w=wide(),i=at?(at===last()?-1:two?Math.max(1,2*at-2):at):0;two=w;const R=document.documentElement;R.classList.toggle('two',w);R.classList.toggle('tall',!w&&(innerHeight-20)/(innerWidth-18)>1.62);at=i<0?last():i?where(i):0;V.style.transition='none';pages();V.offsetWidth;V.style.transition=''}
 
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!busy&&!document.fullscreenElement)size()},140)});addEventListener('hashchange',()=>go(tag()));
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(busy)dispatchEvent(new Event('resize'));else if(!document.fullscreenElement)size()},140)});addEventListener('hashchange',()=>go(tag()));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({at,ACR}));
 const boot=d=>{if(d?.ACR){ACR=d.ACR;P=build()}size();glInit();if(d&&'at'in d){at=Math.min(d.at,last());pages()}else{const i=P.findIndex(p=>p[0]===tag());if(i>=0){at=where(i+1);pages()}else if(!calm)V.animate({opacity:[0,1],transform:['translateY(40px) scale(.94)','none']},{duration:900,easing:'cubic-bezier(.2,.7,.3,1)'})}
  self._keep=['soilfarm','plant','worm','song','song_bg','song2','song2_bg','field','flag','food_h','food_s','tapopen','tap_back','endpaper'].map(n=>{const i=new Image;i.src=`img/${n}.webp`;i.decode?.().catch(()=>{});return i})};
