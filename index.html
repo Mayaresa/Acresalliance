@@ -273,6 +273,10 @@ function lgFly(btn){const sh=btn.closest('.cover'),tall=document.documentElement
   if(formed){const q=(t-GO)/(FORM-GO),out=1-ez((t-HOLD+150)/500);if(out>0)for(const p of Q){const b=1-Math.pow(1-cl(q*2.2),3),k=ez((q-.24-p.d)/.52),X=bx+p.ex*b+(p.x-bx-p.ex*b)*k,Y=by+p.ey*b+W*.05*q*(1-k)+(p.y-by-p.ey*b)*k,w=.72+.28*Math.sin(p.p+t*.013),c=t>FORM-100?p.c2:p.c;dot(c,X,Y,W*(k>.98?.0135:.0135),out*w*N*(home?1-.6*show:1));if(k>.9)dot(p.c,X,Y,W*.026,out*.3*w*N*(home?1-.7*show:1))}}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;requestAnimationFrame(step)};requestAnimationFrame(step)}
 
+/* the ACRES sound: people sing the name, going up as the coin opens and down as it closes. It keeps quiet when the book's sound is off */
+const acS={};let acNow=null;for(const k of['open','close']){const a=new Audio;a.preload='auto';a.src=`snd/acres-${k}.mp3`;acS[k]=a}
+function acSay(o){if(acNow){acNow.pause();acNow.currentTime=0}if(quiet)return;acNow=acS[o?'open':'close'];acNow.currentTime=0;acNow.play()?.catch(()=>{})}
+
 let P=build();
 /* ===== The book ===== */
 let at=0,busy=false,two=false,quiet=!!keep.get('quiet'),still='';
@@ -432,7 +436,7 @@ function twirl(){if(!gl||ready<3||!SZ||tm<.8)return;const e=ez(Math.min(1,tm));f
 /* ===== Wiring ===== */
 document.addEventListener('click',e=>{if(moved&&e.detail){moved=false;e.preventDefault();e.stopPropagation();return}const t=e.target.closest('button,a');
  if(!t){if(e.target.closest('.tv,.sg'))return;const s=e.target.closest('#vol');if(s){const r=vr.getBoundingClientRect();turn(at===last()?-1:e.clientX>=(two?r.left:r.left+r.width*.3)?1:-1)}return}if(t.tagName==='A')return;const d=t.dataset;
- if(t.classList.contains('snd')){quiet=!quiet;keep.set('quiet',quiet);label_();swish()}else if(t.classList.contains('bx'))twirl();else if(t.classList.contains('lgo')){if(calm)turn(1);else lgFly(t)}else if(t.classList.contains('coin')){const o=t.parentNode.classList.toggle('on');t.setAttribute('aria-pressed',o);swish()}else if(t.matches('.spl,.scv'))sgTap();else if(t.matches('.se2'))sgPlay(0);else if(d.t)sgPlay(Math.max(0,d.t-.3));else if(t.classList.contains('ply'))playTV(t.closest('.scr'));else if(d.pr)tune(t);else if(d.ac){ACR=d.ac;if(busy)return;P=build();pages()}
+ if(t.classList.contains('snd')){quiet=!quiet;keep.set('quiet',quiet);label_();swish()}else if(t.classList.contains('bx'))twirl();else if(t.classList.contains('lgo')){if(calm)turn(1);else lgFly(t)}else if(t.classList.contains('coin')){const o=t.parentNode.classList.toggle('on');t.setAttribute('aria-pressed',o);acSay(o)}else if(t.matches('.spl,.scv'))sgTap();else if(t.matches('.se2'))sgPlay(0);else if(d.t)sgPlay(Math.max(0,d.t-.3));else if(t.classList.contains('ply'))playTV(t.closest('.scr'));else if(d.pr)tune(t);else if(d.ac){ACR=d.ac;if(busy)return;P=build();pages()}
  else if(d.go){d.go==='0'?riffle():turn(+d.go)}else if(d.to)go(d.to);},true);
 /* drag a page and it follows your finger */
 let dg=null,moved=false;const V=$('vol');
