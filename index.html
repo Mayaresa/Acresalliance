@@ -247,7 +247,8 @@ function lgFly(btn){const sh=btn.closest('.cover'),tall=document.documentElement
  let t0=0,last=0,formed=false,opened=false,bx=mx,by=my+R;btn.classList.add('fly');bg.classList.add('fly');
  const dot=(c,x,y,s,a)=>{g.globalAlpha=a;g.drawImage(lgGlow(c),x-s,y-s,2*s,2*s)};
  const end=()=>{im.style.cssText=lit.style.cssText='';btn.classList.remove('fly');bg.classList.remove('fly');cv.remove();lgOn=false};
- const step=now=>{if(!sh.isConnected){lgOn=false;return}t0||=now;const t=now-t0,dt=Math.min(40,now-(last||now));last=now;if(t>=OPEN){end();if(at===0&&!busy)turn(1);return}
+ acSay(2);
+ const step=now=>{if(!sh.isConnected||at!==0){acHush();if(sh.isConnected)end();else lgOn=false;return}t0||=now;const t=now-t0,dt=Math.min(40,now-(last||now));last=now;if(t>=OPEN){end();if(at===0&&!busy)turn(1);return}
   const N=ez(t/NIGHT)*(1-ez((t-HOLD)/(DAWN-HOLD)));
   /* the logo: up to the foot of the circle, once round to the left of the clock, then it goes up as the last shell */
   let x=0,y=0,s=1,rot=0,show=1;
@@ -274,8 +275,9 @@ function lgFly(btn){const sh=btn.closest('.cover'),tall=document.documentElement
   g.globalCompositeOperation='source-over';g.globalAlpha=1;requestAnimationFrame(step)};requestAnimationFrame(step)}
 
 /* the ACRES sound: people sing the name, going up as the coin opens and down as it closes. It keeps quiet when the book's sound is off */
-const acS={};let acNow=null;for(const k of['open','close']){const a=new Audio;a.preload='auto';a.src=`snd/acres-${k}.mp3`;acS[k]=a}
-function acSay(o){if(acNow){acNow.pause();acNow.currentTime=0}if(quiet)return;acNow=acS[o?'open':'close'];acNow.currentTime=0;acNow.play()?.catch(()=>{})}
+const acS={};let acNow=null;for(const k of['open','close','show']){const a=new Audio;a.preload='auto';a.src=`snd/acres-${k}.mp3`;acS[k]=a}
+function acHush(){if(acNow){acNow.pause();acNow.currentTime=0;acNow=null}}
+function acSay(o){acHush();if(quiet)return;acNow=acS[o===2?'show':o?'open':'close'];acNow.currentTime=0;acNow.play()?.catch(()=>{})}
 
 let P=build();
 /* ===== The book ===== */
